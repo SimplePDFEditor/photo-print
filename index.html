@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo Print</title>
+<meta name="description" content="Print photos at real sizes on A4 paper at home. Your photos stay on your device.">
+<meta name="theme-color" content="#1d5a50">
+<!-- The page may not send data anywhere: photos cannot leave the device. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; frame-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>Photo Print</h1>
+  <button id="open-settings" class="quiet" type="button">Settings</button>
+</header>
+
+<main id="mat">
+  <section id="empty">
+    <h2>Real photo sizes on A4 paper</h2>
+    <p>Choose your photos, pick a print size, then print and cut them out.</p>
+    <label class="button main" for="picker">Choose photos</label>
+    <p class="small">Your photos stay on this device. Nothing is uploaded.</p>
+  </section>
+  <p id="status" role="status"></p>
+  <div id="sheets"></div>
+</main>
+
+<input id="picker" type="file" accept="image/*" multiple>
+
+<footer id="bar" hidden>
+  <div id="actions">
+    <label class="button" for="picker">Add photos</label>
+    <button id="arrange" class="button" type="button">Arrange</button>
+    <button id="print" class="button main" type="button">Print</button>
+  </div>
+
+  <section id="editor" hidden aria-label="Selected photo">
+    <div class="row head">
+      <strong id="editor-title"></strong>
+      <span class="row">
+        <button id="remove" class="quiet danger" type="button">Remove</button>
+        <button id="done" class="button" type="button">Done</button>
+      </span>
+    </div>
+    <div id="sizes" class="chips" role="group" aria-label="Print size"></div>
+    <form id="custom" class="row" hidden novalidate>
+      <label>Width <input id="custom-w" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label>Height <input id="custom-h" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label>Unit <select id="custom-unit"><option value="in">in</option><option value="cm">cm</option><option value="mm">mm</option></select></label>
+      <button class="button" type="submit">Set</button>
+    </form>
+    <p id="editor-note" class="note" role="status"></p>
+    <div class="row">
+      <div class="segmented" role="group" aria-label="How the photo fills the size">
+        <button type="button" data-mode="crop">Fill and crop</button>
+        <button type="button" data-mode="whole">Whole photo</button>
+      </div>
+      <button id="adjust" class="button" type="button">Adjust crop</button>
+    </div>
+    <div class="chips tools">
+      <button id="copy" type="button">Copy</button>
+      <button id="flip" type="button">Swap tall / wide</button>
+      <button id="turn" type="button">Turn on sheet</button>
+      <button id="same" type="button">Use size for all</button>
+    </div>
+  </section>
+</footer>
+
+<dialog id="crop-dialog" aria-labelledby="crop-title">
+  <h2 id="crop-title">Adjust crop</h2>
+  <p class="small">Drag to move the photo. Pinch or use the slider to zoom.</p>
+  <canvas id="crop-canvas" tabindex="0" aria-label="Photo crop. Use the arrow keys to move it."></canvas>
+  <label class="zoom">Zoom <input id="crop-zoom" type="range" min="1" max="5" step="0.01"></label>
+  <div class="row end">
+    <button id="crop-reset" class="quiet" type="button">Reset</button>
+    <button id="crop-done" class="button main" type="button">Done</button>
+  </div>
+</dialog>
+
+<dialog id="print-dialog" aria-labelledby="print-title">
+  <h2 id="print-title">Print</h2>
+  <p id="print-status" role="status"></p>
+  <div id="print-ready" hidden>
+    <ul id="print-tips"></ul>
+    <button id="print-now" class="button main wide" type="button">Print</button>
+    <a id="print-open" class="button wide" target="_blank" rel="noopener">Open the PDF</a>
+    <a id="print-save" class="button wide">Save the PDF</a>
+  </div>
+  <div class="row end"><button class="quiet" type="button" data-close>Close</button></div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <h2 id="settings-title">Settings</h2>
+  <label class="check"><input id="cut-lines" type="checkbox"> Print thin cut lines</label>
+  <label class="field">Blank edge your printer needs
+    <select id="edge">
+      <option value="3.4">3.4 mm (most inkjet printers)</option>
+      <option value="5">5 mm (most laser printers)</option>
+      <option value="0">None (borderless printing)</option>
+    </select>
+  </label>
+  <h3>Check the print size</h3>
+  <p class="small">Some phones and printers shrink the page a little. Print the test page once, measure the line, and prints will be corrected.</p>
+  <button id="test-page" class="button wide" type="button">Print the test page</button>
+  <label class="field">Length of the 150 mm line on your print, in mm
+    <input id="measured" type="number" inputmode="decimal" min="120" max="180" step="0.5" placeholder="150">
+  </label>
+  <p id="correction-note" class="note" role="status"></p>
+  <div class="row end"><button class="button main" type="button" data-close>Done</button></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "photo-print",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx http-server -c-1 .",
+    "test": "node --test"
+  }
+}
